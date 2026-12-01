@@ -1,0 +1,60 @@
+"""Gradio demo: speak Albanian into the mic (or upload a file) and get a transcript.
+
+  python app.py --model models/whisper-small-sq/final
+  python app.py --model openai/whisper-small        # compare with the baseline
+"""
+from __future__ import annotations
+
+import argparse
+
+import gradio as gr
+import librosa
+import numpy as np
+import torch
+
+from common import SAMPLE_RATE
+from model_utils import load_model
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default="models/whisper-small-sq/final")
+    ap.add_argument("--share", action="store_true", help="public gradio.live link")
+    args = ap.parse_args()
+
+    model, processor, device = load_model(args.model)
+
+    def transcribe(audio):
+        if audio is None:
+            return ""
+        sr, data = audio
+        data = data.astype(np.float32)
+        if data.ndim > 1:
+            data = data.mean(axis=1)
+        peak = np.abs(data).max()
+        if peak > 1.0:
+            data /= peak
+        data = librosa.resample(data, orig_sr=sr, target_sr=SAMPLE_RATE)
+        # Long audio: transcribe in 30 s windows.
+        texts = []
+        for start in range(0, len(data), 30 * SAMPLE_RATE):
+            chunk = data[start : start + 30 * SAMPLE_RATE]
+            feats = processor.feature_extractor(chunk, sampling_rate=SAMPLE_RATE, return_tensors="pt").input_features
+            with torch.inference_mode():
+                ids = model.generate(
+                    input_features=feats.to(device, dtype=model.dtype), language="albanian", task="transcribe"
+                )
+            texts.append(processor.batch_decode(ids, skip_special_tokens=True)[0].strip())
+        return " ".join(texts)
+
+    gr.Interface(
+        fn=transcribe,
+        inputs=gr.Audio(sources=["microphone", "upload"], type="numpy", label="Fol shqip / Speak Albanian"),
+        outputs=gr.Textbox(label="Transkriptimi"),
+        title="Albanian Speech-to-Text",
+        description=f"Whisper fine-tuned for Albanian. Model: {args.model}",
+    ).launch(share=args.share)
+
+
+if __name__ == "__main__":
+    main()
