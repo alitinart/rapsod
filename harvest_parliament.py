@@ -290,8 +290,18 @@ def transcribe_by_pauses(asr, wav: Path, max_minutes: float | None, batch_size: 
     total = info.frames / info.samplerate
     if max_minutes:
         total = min(total, max_minutes * 60)
+    # Save each transcribed block, so a crash or power cut only loses the block in progress.
+    cache = wav.with_suffix(".utts.jsonl")
+    done = {}
+    if cache.exists() and not max_minutes:
+        for line in cache.read_text(encoding="utf-8").splitlines():
+            rec = json.loads(line)
+            done[rec["b0"]] = [tuple(u) for u in rec["utts"]]
     utts = []
     for b0 in range(0, int(total), block_s):
+        if b0 in done:
+            utts += done[b0]
+            continue
         frames = int(min(block_s, total - b0) * SAMPLE_RATE)
         audio, _ = sf.read(str(wav), start=int(b0 * SAMPLE_RATE), frames=frames, dtype="float32")
         if audio.ndim > 1:
@@ -300,7 +310,11 @@ def transcribe_by_pauses(asr, wav: Path, max_minutes: float | None, batch_size: 
         inputs = [{"raw": audio[int(s * SAMPLE_RATE): int(e * SAMPLE_RATE)], "sampling_rate": SAMPLE_RATE}
                   for s, e in pieces]
         outs = asr(inputs, batch_size=batch_size, generate_kwargs={"language": "albanian", "task": "transcribe"})
-        utts += [(b0 + s, b0 + e, o["text"].strip()) for (s, e), o in zip(pieces, outs) if o["text"].strip()]
+        block = [(b0 + s, b0 + e, o["text"].strip()) for (s, e), o in zip(pieces, outs) if o["text"].strip()]
+        utts += block
+        if not max_minutes:
+            with open(cache, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"b0": b0, "utts": block}, ensure_ascii=False) + "\n")
         print(f"    transcribed {min(b0 + block_s, total) / 60:.0f}/{total / 60:.0f} min", flush=True)
     return utts
 
@@ -381,6 +395,7 @@ def align(args) -> None:
             report += [["REJECTED", f"{c:.3f}", f"WHISPER: {h} || TRANSCRIPT: {r}"] for _, _, h, r, c in rejected]
             if not args.keep_raw and not args.max_audio_minutes:
                 wav.unlink()
+                wav.with_suffix(".utts.jsonl").unlink(missing_ok=True)
         with open(out_csv, "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=["audio", "text", "duration", "source"])
             w.writeheader()
