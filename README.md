@@ -36,6 +36,15 @@ python prepare_data.py --cv-dir D:\datasets\cv-corpus-xx\sq
 By default, training uses every validated clip whose sentence **and** speaker do not appear in dev/test.
 This gives far more data than the official `train.tsv`, with no leakage into the test set.
 
+### Gheg (Common Voice Spontaneous Speech, `aln`)
+```powershell
+python prepare_data.py --sps-dir D:\datasets\sps-corpus-5.0-aln     # -> gheg_train/dev/test
+python recover_long_gheg.py --sps-dir D:\datasets\sps-corpus-5.0-aln --asr-model <fine-tuned model>
+```
+About 2.7 h of Gheg training clips are longer than Whisper's 30 s window. `recover_long_gheg.py`
+cuts them at pauses and matches every piece to the clip's own human transcript. This recovers
+1.8 h (`gheg_long.csv`), about 40% more Gheg training audio. Dev and test clips are not touched.
+
 ### Your own recordings (recommended independent test set)
 Make a folder of recordings plus a `metadata.csv` with columns `file,text`:
 
