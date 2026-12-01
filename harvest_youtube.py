@@ -468,21 +468,36 @@ def verify(args) -> None:
 
     with open(SEGMENTS, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
-    model, processor, device = load_model(args.verify_model)
-    print(f"verifying {len(rows)} clips with {args.verify_model} (max CER {args.max_cer})")
+    # Reuse Whisper output from earlier runs, so a re-run only transcribes new clips.
+    report = YT_DIR / "verify_report.csv"
+    done = {}
+    if report.exists() and not args.reverify:
+        with open(report, newline="", encoding="utf-8") as f:
+            done = {r["audio"]: r["whisper"] for r in csv.DictReader(f)}
     kept, rejected = [], []
-    for i in tqdm(range(0, len(rows), args.batch_size)):
-        batch = rows[i : i + args.batch_size]
+
+    def judge(r, hyp):
+        ref_n, hyp_n = normalize_for_wer(r["text"]), normalize_for_wer(hyp)
+        cer = jiwer.cer(ref_n, hyp_n) if ref_n else 1.0
+        r2 = dict(r, whisper=hyp.strip(), cer=f"{cer:.3f}")
+        (kept if cer <= args.max_cer else rejected).append(r2)
+
+    for r in rows:
+        if r["audio"] in done:
+            judge(r, done[r["audio"]])
+    todo = [r for r in rows if r["audio"] not in done]
+    print(f"{len(rows) - len(todo)} clips already transcribed, {len(todo)} new")
+    model, processor, device = load_model(args.verify_model)
+    print(f"verifying {len(todo)} clips with {args.verify_model} (max CER {args.max_cer})")
+    for i in tqdm(range(0, len(todo), args.batch_size)):
+        batch = todo[i : i + args.batch_size]
         audio = [load_audio(str(DATA_DIR / r["audio"])) for r in batch]
         feats = processor.feature_extractor(audio, sampling_rate=SAMPLE_RATE, return_tensors="pt").input_features
         with torch.inference_mode():
             ids = model.generate(input_features=feats.to(device, dtype=model.dtype),
                                  language="albanian", task="transcribe", max_new_tokens=225)
         for r, hyp in zip(batch, processor.batch_decode(ids, skip_special_tokens=True)):
-            ref_n, hyp_n = normalize_for_wer(r["text"]), normalize_for_wer(hyp)
-            cer = jiwer.cer(ref_n, hyp_n) if ref_n else 1.0
-            r2 = dict(r, whisper=hyp.strip(), cer=f"{cer:.3f}")
-            (kept if cer <= args.max_cer else rejected).append(r2)
+            judge(r, hyp)
 
     write_manifest([{k: r[k] for k in ("audio", "text", "duration", "source")} for r in kept], "youtube")
     with open(YT_DIR / "verify_report.csv", "w", newline="", encoding="utf-8") as f:
@@ -518,6 +533,7 @@ def main() -> None:
     ap.add_argument("--keep-raw", action="store_true", help="keep full-length wavs after segmenting")
     ap.add_argument("--verify-model", default="openai/whisper-large-v3-turbo")
     ap.add_argument("--max-cer", type=float, default=0.35, help="max char error rate vs subtitle to keep a clip")
+    ap.add_argument("--reverify", action="store_true", help="re-transcribe clips already in verify_report.csv")
     ap.add_argument("--batch-size", type=int, default=8)
     args = ap.parse_args()
 
