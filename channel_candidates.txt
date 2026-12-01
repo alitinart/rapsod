@@ -1,0 +1,42 @@
+# Channels to PROBE for human-made Albanian subtitles:
+#   python harvest_youtube.py probe --channels-from channel_candidates.txt
+# Channels with hits are appended to channels.txt automatically.
+
+# International / public-service Albanian media (often caption for accessibility)
+@zeriiamerikes            # VOA Albanian (Zëri i Amerikës)
+@evropaelire              # Radio Free Europe, Albanian service
+@dwshqip                  # Deutsche Welle Albanian
+@RTSHOfficial             # RTSH, Albanian public broadcaster
+@rtkkosova                # RTK, Kosovo public broadcaster
+@kosovotwopointzero       # Kosovo 2.0 (Konteksti vodcast)
+@euronewsalbania
+@a2cnnalbania
+@ReportTV
+@ABCNewsAlbania
+
+# International organisations' Albanian channels
+@UNICEFAlbania
+@UNDPAlbania
+@EUinAlbania
+@OSCEPresenceinAlbania
+@UNKosovoTeam
+
+# Education / language learning (clear speech, careful subtitles)
+@EasyAlbanian
+@AlbanianwithArta
+@learnalbanian
+@KhanAcademyShqip
+@AkademiaShqip
+
+# Podcasts / talks
+@TopAlbaniaRadio
+@BuchiPodcast
+@podcastshqip
+@FlasimShqip
+@ShpataeFjales
+
+# Channels whose videos the first harvest already accepted (full scan)
+@ParajsaNET
+@RevistaBORDO
+@DokumentarShqip
+@MesoFalas
