@@ -1,0 +1,12 @@
+{
+  "wer": 98.79,
+  "cer": 55.26,
+  "wer_raw": 100.61,
+  "n_utterances": 309,
+  "model": "openai/whisper-small",
+  "split": "gheg_test",
+  "source": "all",
+  "num_beams": 1,
+  "audio_hours": 1.715,
+  "real_time_factor": 0.0093
+}
