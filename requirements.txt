@@ -1,0 +1,17 @@
+# Install PyTorch with CUDA first:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu126
+transformers
+accelerate
+peft
+jiwer
+librosa
+soundfile
+tqdm
+tensorboard
+gradio
+# YouTube harvester
+yt-dlp[default]
+imageio-ffmpeg
+deno
+rapidfuzz
+pypdf
