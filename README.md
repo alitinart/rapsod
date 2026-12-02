@@ -9,7 +9,8 @@ Fine-tuning OpenAI Whisper for Albanian (shqip), with a data pipeline that harve
 |---|---|---|---|---|---|
 | whisper-small (zero-shot) | – | 92.7 | 34.4 | 98.8 | 55.3 |
 | whisper-small, round 1 | CV + Gheg + VoxForge (11.8 h) | 33.6 | 9.6 | 57.7 | 26.8 |
-| whisper-small, round 2 | + verified YouTube (14.8 h) + Parliament (42.2 h) = 68.8 h | **22.2** | **6.1** | **49.5** | **21.8** |
+| whisper-small, round 2 | + verified YouTube (14.8 h) + Parliament (42.2 h) = 68.8 h | 22.2 | 6.1 | 49.5 | 21.8 |
+| whisper-small, round 3 | + more YouTube (18.6 h), Parliament (220 h), long Gheg clips (1.8 h) = 252 h | **19.4** | **5.4** | **47.0** | **21.0** |
 
 Scores use lowercase text without punctuation, keeping the Albanian diacritics (ë, ç): "eshte" for "është" counts as an error.
 
