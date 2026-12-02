@@ -9,6 +9,7 @@ Phone on the same Wi-Fi (phones only allow the mic over HTTPS, so a certificate 
 from __future__ import annotations
 
 import argparse
+import threading
 
 import gradio as gr
 import librosa
@@ -25,11 +26,13 @@ def main() -> None:
     ap.add_argument("--share", action="store_true", help="public gradio.live link")
     ap.add_argument("--host", default="127.0.0.1", help="this PC's network IP lets other devices connect")
     ap.add_argument("--port", type=int, default=7860)
+    ap.add_argument("--http-port", type=int, help="also serve plain HTTP here (upload only on phones: no mic)")
     ap.add_argument("--ssl-cert")
     ap.add_argument("--ssl-key")
     args = ap.parse_args()
 
     model, processor, device = load_model(args.model)
+    gpu = threading.Lock()  # the HTTP and HTTPS pages share one model
 
     def transcribe(audio):
         if audio is None:
@@ -47,21 +50,26 @@ def main() -> None:
         for start in range(0, len(data), 30 * SAMPLE_RATE):
             chunk = data[start : start + 30 * SAMPLE_RATE]
             feats = processor.feature_extractor(chunk, sampling_rate=SAMPLE_RATE, return_tensors="pt").input_features
-            with torch.inference_mode():
+            with gpu, torch.inference_mode():
                 ids = model.generate(
                     input_features=feats.to(device, dtype=model.dtype), language="albanian", task="transcribe"
                 )
             texts.append(processor.batch_decode(ids, skip_special_tokens=True)[0].strip())
         return " ".join(texts)
 
-    gr.Interface(
-        fn=transcribe,
-        inputs=gr.Audio(sources=["microphone", "upload"], type="numpy", label="Fol shqip / Speak Albanian"),
-        outputs=gr.Textbox(label="Transkriptimi"),
-        title="Rapsod: Albanian Speech-to-Text",
-        description=f"Whisper fine-tuned for Albanian. Model: {args.model}",
-        flagging_mode="never",  # don't save visitors' recordings as flagged examples
-    ).launch(
+    def build():
+        return gr.Interface(
+            fn=transcribe,
+            inputs=gr.Audio(sources=["microphone", "upload"], type="numpy", label="Fol shqip / Speak Albanian"),
+            outputs=gr.Textbox(label="Transkriptimi"),
+            title="Rapsod: Albanian Speech-to-Text",
+            description=f"Whisper fine-tuned for Albanian. Model: {args.model}",
+            flagging_mode="never",  # don't save visitors' recordings as flagged examples
+        )
+
+    if args.http_port:
+        build().launch(server_name=args.host, server_port=args.http_port, prevent_thread_lock=True)
+    build().launch(
         share=args.share, server_name=args.host, server_port=args.port,
         ssl_certfile=args.ssl_cert, ssl_keyfile=args.ssl_key, ssl_verify=False,
     )
