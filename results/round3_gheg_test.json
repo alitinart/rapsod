@@ -1,0 +1,12 @@
+{
+  "wer": 47.01,
+  "cer": 21.01,
+  "wer_raw": 54.01,
+  "n_utterances": 309,
+  "model": "C:\\Users\\aliti/albanian-asr-data/models/whisper-small-sq-v3/final",
+  "split": "gheg_test",
+  "source": "all",
+  "num_beams": 1,
+  "audio_hours": 1.715,
+  "real_time_factor": 0.0097
+}

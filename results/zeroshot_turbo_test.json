@@ -1,0 +1,12 @@
+{
+  "wer": 62.74,
+  "cer": 20.88,
+  "wer_raw": 66.48,
+  "n_utterances": 1911,
+  "model": "openai/whisper-large-v3-turbo",
+  "split": "test",
+  "source": "all",
+  "num_beams": 1,
+  "audio_hours": 2.772,
+  "real_time_factor": 0.0313
+}
