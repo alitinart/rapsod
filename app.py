@@ -2,6 +2,9 @@
 
   python app.py --model models/whisper-small-sq/final
   python app.py --model openai/whisper-small        # compare with the baseline
+
+Phone on the same Wi-Fi (phones only allow the mic over HTTPS, so a certificate is needed):
+  python app.py --model <model> --host <this PC's IP> --ssl-cert cert.pem --ssl-key key.pem
 """
 from __future__ import annotations
 
@@ -20,6 +23,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="models/whisper-small-sq/final")
     ap.add_argument("--share", action="store_true", help="public gradio.live link")
+    ap.add_argument("--host", default="127.0.0.1", help="this PC's network IP lets other devices connect")
+    ap.add_argument("--port", type=int, default=7860)
+    ap.add_argument("--ssl-cert")
+    ap.add_argument("--ssl-key")
     args = ap.parse_args()
 
     model, processor, device = load_model(args.model)
@@ -51,9 +58,13 @@ def main() -> None:
         fn=transcribe,
         inputs=gr.Audio(sources=["microphone", "upload"], type="numpy", label="Fol shqip / Speak Albanian"),
         outputs=gr.Textbox(label="Transkriptimi"),
-        title="Albanian Speech-to-Text",
+        title="Rapsod: Albanian Speech-to-Text",
         description=f"Whisper fine-tuned for Albanian. Model: {args.model}",
-    ).launch(share=args.share)
+        flagging_mode="never",  # don't save visitors' recordings as flagged examples
+    ).launch(
+        share=args.share, server_name=args.host, server_port=args.port,
+        ssl_certfile=args.ssl_cert, ssl_keyfile=args.ssl_key, ssl_verify=False,
+    )
 
 
 if __name__ == "__main__":
