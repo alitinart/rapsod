@@ -58,21 +58,42 @@ def main() -> None:
         return " ".join(texts)
 
     def build():
-        return gr.Interface(
-            fn=transcribe,
-            inputs=gr.Audio(sources=["microphone", "upload"], type="numpy", label="Fol shqip / Speak Albanian"),
-            outputs=gr.Textbox(label="Transkriptimi"),
-            title="Rapsod: Albanian Speech-to-Text",
-            description=f"Whisper fine-tuned for Albanian. Model: {args.model}",
-            flagging_mode="never",  # don't save visitors' recordings as flagged examples
-        )
+        with gr.Blocks(title="Rapsod") as demo:
+            gr.Markdown(
+                "# Rapsod\nAlbanian speech-to-text. Record or upload a clip, then press Transkripto.",
+                elem_id="title",
+            )
+            with gr.Row(equal_height=True):
+                audio = gr.Audio(sources=["microphone", "upload"], type="numpy", label="Fol shqip")
+                text = gr.Textbox(label="Teksti", lines=5, elem_id="out")
+            with gr.Row():
+                gr.ClearButton([audio, text], value="Pastro")
+                run = gr.Button("Transkripto", variant="primary")
+            run.click(transcribe, audio, text)
+        return demo
 
+    look = dict(
+        theme=gr.themes.Base(
+            primary_hue="blue", neutral_hue="slate", radius_size=gr.themes.sizes.radius_lg,
+            font=[gr.themes.GoogleFont("Inter"), "system-ui", "sans-serif"],
+        ),
+        css=CSS,
+    )
     if args.http_port:
-        build().launch(server_name=args.host, server_port=args.http_port, prevent_thread_lock=True)
+        build().launch(server_name=args.host, server_port=args.http_port, prevent_thread_lock=True, **look)
     build().launch(
         share=args.share, server_name=args.host, server_port=args.port,
-        ssl_certfile=args.ssl_cert, ssl_keyfile=args.ssl_key, ssl_verify=False,
+        ssl_certfile=args.ssl_cert, ssl_keyfile=args.ssl_key, ssl_verify=False, **look,
     )
+
+
+CSS = """
+footer { display: none !important; }
+.gradio-container { max-width: 1040px !important; margin: 0 auto !important; padding-top: 36px !important; }
+#title h1 { font-size: 46px; font-weight: 600; letter-spacing: -0.03em; margin: 0 0 4px; }
+#title p { font-size: 17px; color: var(--body-text-color-subdued); margin: 0 0 8px; }
+#out textarea { font-size: 21px !important; line-height: 1.5 !important; }
+"""
 
 
 if __name__ == "__main__":
