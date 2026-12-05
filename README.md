@@ -2,6 +2,8 @@
 
 Rapsod is an Albanian speech-to-text model. It is OpenAI's Whisper small, fine-tuned on 252 hours of Albanian audio. The model is on Hugging Face as [alitinart/rapsod-small](https://huggingface.co/alitinart/rapsod-small).
 
+Try it in your browser: [Rapsod demo](https://huggingface.co/spaces/alitinart/rapsod-small-demo). Record or upload Albanian speech and get a transcript.
+
 I built it to learn how machine learning works, and to have a model of my own that others can use and improve.
 
 ## Results
