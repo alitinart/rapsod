@@ -16,9 +16,9 @@ Pipeline (each stage is resumable; state lives in data/youtube/):
   all       search -> download -> segment -> verify
 
 Examples:
-  python harvest_youtube.py search --per-query 50
-  python harvest_youtube.py search --channel https://www.youtube.com/@SomeChannel/videos
-  python harvest_youtube.py all --max-videos 30 --cc-only
+  python -m collect.harvest_youtube search --per-query 50
+  python -m collect.harvest_youtube search --channel https://www.youtube.com/@SomeChannel/videos
+  python -m collect.harvest_youtube all --max-videos 30 --cc-only
 
 Please respect copyright: by default every license is accepted and recorded per video.
 Use --cc-only to keep only Creative Commons videos if you plan to publish data or a model.
@@ -34,7 +34,7 @@ import urllib.parse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from common import DATA_DIR, SAMPLE_RATE, normalize_for_wer, write_manifest
+from rapsod.common import DATA_DIR, SAMPLE_RATE, normalize_for_wer, write_manifest
 
 YT_DIR = DATA_DIR / "youtube"
 CANDIDATES = YT_DIR / "candidates.jsonl"  # every video inspected (accepted or not, with reason)
@@ -416,7 +416,7 @@ def merge_cues(cues, max_len=25.0, max_gap=1.0):
 def segment(args) -> None:
     import soundfile as sf
 
-    from common import clean_transcript
+    from rapsod.common import clean_transcript
 
     CLIP_DIR.mkdir(parents=True, exist_ok=True)
     rows = []
@@ -463,8 +463,8 @@ def verify(args) -> None:
     import torch
     from tqdm import tqdm
 
-    from common import load_audio
-    from model_utils import load_model
+    from rapsod.common import load_audio
+    from rapsod.model import load_model
 
     with open(SEGMENTS, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))

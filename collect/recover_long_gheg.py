@@ -6,7 +6,7 @@ into <=20 s pieces, transcribes the pieces with Whisper, and matches each piece 
 human transcript (same matcher as harvest_parliament.py). Piece text comes from the human
 transcript, never from Whisper.
 
-  python recover_long_gheg.py --sps-dir <albanian-asr-data>/raw/sps-corpus-5.0-...-aln \
+  python -m collect.recover_long_gheg --sps-dir <albanian-asr-data>/raw/sps-corpus-5.0-...-aln \
       --asr-model <albanian-asr-data>/models/whisper-small-sq-v2/final
   python train.py --extra gheg_train --extra gheg_long ...
 """
@@ -22,9 +22,9 @@ import torch
 from tqdm import tqdm
 from transformers import pipeline
 
-from common import DATA_DIR, SAMPLE_RATE, clean_transcript, write_manifest
-from harvest_parliament import TranscriptIndex, align_utterances, segment_by_pauses
-from prepare_data import _GREEK, MAX_SECONDS, fix_gheg_spelling
+from rapsod.common import DATA_DIR, SAMPLE_RATE, clean_transcript, write_manifest
+from collect.harvest_parliament import TranscriptIndex, align_utterances, segment_by_pauses
+from collect.prepare_data import _GREEK, MAX_SECONDS, fix_gheg_spelling
 
 
 def main() -> None:

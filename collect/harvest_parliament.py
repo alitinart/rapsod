@@ -15,9 +15,9 @@ Transcripts are not time-aligned, so this script aligns them to the audio itself
   all    list -> fetch -> align
 
 Examples:
-  python harvest_parliament.py list
-  python harvest_parliament.py all --plenary-only --max-pairs 1 --max-audio-minutes 30   # quick test
-  python harvest_parliament.py all --max-pairs 40                                       # big run
+  python -m collect.harvest_parliament list
+  python -m collect.harvest_parliament all --plenary-only --max-pairs 1 --max-audio-minutes 30   # quick test
+  python -m collect.harvest_parliament all --max-pairs 40                                       # big run
   python train.py --extra parliament
 """
 from __future__ import annotations
@@ -32,7 +32,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from common import DATA_DIR, SAMPLE_RATE, clean_transcript, normalize_for_wer, write_manifest
+from rapsod.common import DATA_DIR, SAMPLE_RATE, clean_transcript, normalize_for_wer, write_manifest
 
 API = "https://kuvendiapi.azurewebsites.net/api"
 PROCESVERBAL_TYPE = "cc439e41-586a-45b0-a005-a505f6a141a4"
@@ -190,7 +190,7 @@ def selected_pairs(args) -> list[dict]:
 
 
 def fetch(args) -> None:
-    from harvest_youtube import ydl
+    from collect.harvest_youtube import ydl
 
     TEXT_DIR.mkdir(parents=True, exist_ok=True)
     RAW_DIR.mkdir(parents=True, exist_ok=True)

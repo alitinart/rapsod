@@ -7,7 +7,7 @@ from pathlib import Path
 import torch
 from transformers import WhisperForConditionalGeneration, WhisperProcessor
 
-from common import LANGUAGE
+from rapsod.common import LANGUAGE
 
 
 def load_model(name_or_path: str, device: str | None = None, dtype=None):

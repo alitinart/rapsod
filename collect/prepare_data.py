@@ -22,7 +22,7 @@ import librosa
 import soundfile as sf
 from tqdm import tqdm
 
-from common import DATA_DIR, SAMPLE_RATE, clean_transcript, write_manifest
+from rapsod.common import DATA_DIR, SAMPLE_RATE, clean_transcript, write_manifest
 
 MAX_SECONDS = 30.0  # Whisper's input window
 MIN_SECONDS = 0.5

@@ -26,8 +26,8 @@ from transformers import (
     WhisperProcessor,
 )
 
-from common import DATA_DIR, LANGUAGE, ROOT, SAMPLE_RATE, load_audio, normalize_for_wer, read_manifest
-from model_utils import configure_generation
+from rapsod.common import DATA_DIR, LANGUAGE, ROOT, SAMPLE_RATE, load_audio, normalize_for_wer, read_manifest
+from rapsod.model import configure_generation
 
 
 class SpeechDataset(Dataset):

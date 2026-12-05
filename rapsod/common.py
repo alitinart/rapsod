@@ -12,7 +12,7 @@ import soundfile as sf
 
 SAMPLE_RATE = 16_000
 LANGUAGE = "albanian"  # Whisper language name (code "sq")
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def _data_dir() -> Path:

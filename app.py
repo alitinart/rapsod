@@ -16,8 +16,8 @@ import librosa
 import numpy as np
 import torch
 
-from common import SAMPLE_RATE
-from model_utils import load_model
+from rapsod.common import SAMPLE_RATE
+from rapsod.model import load_model
 
 
 def main() -> None:

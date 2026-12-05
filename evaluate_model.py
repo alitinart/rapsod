@@ -21,8 +21,8 @@ import jiwer
 import torch
 from tqdm import tqdm
 
-from common import ROOT, SAMPLE_RATE, load_audio, normalize_for_wer, read_manifest
-from model_utils import load_model
+from rapsod.common import ROOT, SAMPLE_RATE, load_audio, normalize_for_wer, read_manifest
+from rapsod.model import load_model
 
 
 def score(refs: list[str], hyps: list[str]) -> dict:
