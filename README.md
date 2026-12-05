@@ -108,6 +108,4 @@ PyTorch, Hugging Face Transformers, librosa, yt-dlp, FFmpeg, pypdf, RapidFuzz, j
 
 ## License
 
-The code and the model are released under the [Apache License 2.0](LICENSE). Copyright 2026 Nart Aliti.
-
-The training data keeps its own terms. Check them before using the data itself.
+The code and the model are released under the [Apache License 2.0](LICENSE).
